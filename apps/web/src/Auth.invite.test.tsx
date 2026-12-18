@@ -423,7 +423,9 @@ describe("Invite: signed in as the invited person", () => {
     expect(screen.getByRole("button", { name: "Join workspace" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
     // The invited address is shown as the server wrote it.
-    expect(screen.getByText(new RegExp(`at ${invited.replace(/[.]/g, "\\.")}\\.$`))).toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp(`at ${invited.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.$`)),
+    ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Join workspace" }));
     await waitFor(() => expect(location.hash).toBe("#/"));
     expect(sentTo("/auth/invites/accept")[0]?.body).toEqual({ token: TOKEN });
